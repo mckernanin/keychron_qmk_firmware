@@ -1,0 +1,46 @@
+name: Build layer-based-backlight keymap
+
+on:
+  push:
+    branches:
+      - claude/layer-rgb-backlighting-nugtl
+    paths:
+      - "keyboards/keychron/q0/plus/**"
+      - ".github/workflows/build_layer_backlight.yml"
+  pull_request:
+    paths:
+      - "keyboards/keychron/q0/plus/**"
+      - ".github/workflows/build_layer_backlight.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Compile keychron/q0/plus:layer-based-backlight
+    runs-on: ubuntu-latest
+    container: ghcr.io/qmk/qmk_cli
+
+    steps:
+      - name: Disable safe.directory check
+        run: git config --global --add safe.directory '*'
+
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Deploy submodules
+        run: qmk git-submodule -f
+
+      - name: Compile
+        run: qmk compile -kb keychron/q0/plus -km layer-based-backlight
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: keychron_q0_plus_layer-based-backlight
+          if-no-files-found: error
+          path: |
+            *.bin
+            *.hex
+            *.uf2
